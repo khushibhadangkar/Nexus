@@ -37,7 +37,33 @@ def build_financial_context(user: User) -> dict:
         "top_category_amount": None,
         "current_month_total": None,
         "savings_rate": None,
+        "portfolio_total_investment": 0.0,
+        "portfolio_current_value": 0.0,
+        "portfolio_absolute_gain": 0.0,
+        "portfolio_gain_percentage": 0.0,
     }
+
+    try:
+        # Calculate total savings expenses from user's history
+        expenses = Expense.query.filter_by(user_id=user.id).all()
+        savings_expenses = sum(e.amount for e in expenses if e.category.lower() == 'savings')
+        total_investment = 150000.0 + savings_expenses
+        risk = (user.risk_profile or "moderate").lower()
+        if risk == "high":
+            gain_percentage = 12.0
+        elif risk == "low":
+            gain_percentage = 5.0
+        else:
+            gain_percentage = 8.4
+        current_value = total_investment * (1.0 + (gain_percentage / 100.0))
+        absolute_gain = current_value - total_investment
+        context["portfolio_total_investment"] = round(total_investment, 2)
+        context["portfolio_current_value"] = round(current_value, 2)
+        context["portfolio_absolute_gain"] = round(absolute_gain, 2)
+        context["portfolio_gain_percentage"] = round(gain_percentage, 2)
+    except Exception as e:
+        logger.warning("Context: portfolio calculation failed — %s", e)
+
 
     try:
         from services.ml_service import build_feature_df, predict_score, get_model

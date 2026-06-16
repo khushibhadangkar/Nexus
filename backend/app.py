@@ -41,6 +41,12 @@ def create_app():
         origins=[
             "http://127.0.0.1:5500",
             "http://localhost:5500",
+            "http://127.0.0.1:5173",
+            "http://localhost:5173",
+            "http://127.0.0.1:5174",
+            "http://localhost:5174",
+            "http://127.0.0.1:5175",
+            "http://localhost:5175",
             "https://nexus-finance-ai-umber.vercel.app",
         ],
         supports_credentials=True,
@@ -68,4 +74,4 @@ def create_app():
 app = create_app()
 
 if __name__ == '__main__':
-    app.run(debug=Config.FLASK_ENV == 'development')
+    app.run(debug=Config.FLASK_ENV == 'development', port=5001)

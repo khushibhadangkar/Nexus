@@ -116,3 +116,21 @@ def summary(current_user):
     except Exception as e:
         logger.error("Summary fetch failed: %s", e)
         return jsonify({"error": f"Error fetching summary: {str(e)}"}), 500
+
+
+@expenses_bp.route("/expense/<int:expense_id>", methods=["DELETE"])
+@token_required
+def delete_expense(current_user, expense_id):
+    try:
+        exp = Expense.query.filter_by(id=expense_id, user_id=current_user.id).first()
+        if not exp:
+            return jsonify({"error": "Expense not found"}), 404
+        
+        db.session.delete(exp)
+        db.session.commit()
+        return jsonify({"message": "Expense deleted successfully"})
+    except Exception as e:
+        db.session.rollback()
+        logger.error("Expense deletion failed: %s", e)
+        return jsonify({"error": f"Database error: {str(e)}"}), 500
+

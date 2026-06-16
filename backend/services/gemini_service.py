@@ -84,6 +84,24 @@ def _build_system_prompt(context: dict) -> str:
     name       = context.get("user_name", "User")
     categories = context.get("active_categories", 0)
 
+    # Portfolio context
+    port_inv   = context.get("portfolio_total_investment", 150000.0)
+    port_val   = context.get("portfolio_current_value", 162600.0)
+    port_gain  = context.get("portfolio_absolute_gain", 12600.0)
+    port_pct   = context.get("portfolio_gain_percentage", 8.4)
+
+    current_page = context.get("current_page", "dashboard")
+
+    page_instructions = {
+        "dashboard": "The user is on the Dashboard. Focus on high-level assets: Net Worth, Cash Available, Monthly Spending, and recent transaction details.",
+        "analytics": f"The user is on the Analytics page. Focus on explainability details like their computed Financial Health Score ({score_str}), SHAP drivers (boosted by: {pos}, hurt by: {neg}), explaining anomalies, and linear regression spending forecasts.",
+        "investments": f"The user is on the Investments page. Focus on risk category ({risk}), goal ({goal}), mutual fund allocation recommendations, and the live stock visualizer trends.",
+        "budget": f"The user is on the Budget Planner. Focus on category budget limits, utilization percentages, achievements, badges, and giving savings tips.",
+        "transactions": f"The user is on the Transactions ledger. Focus on individual expense lines, category breakdowns, recurring charges, and transaction anomaly warnings.",
+        "settings": f"The user is on the Settings form. Focus on profile preferences, modifying income (₹{income:,.0f}), updating risk settings, and managing savings goals."
+    }
+    page_instruction = page_instructions.get(current_page, page_instructions["dashboard"])
+
     # Build optional lines only when data exists
     mom_line = (f"• Month-over-month spending change: {mom:+.1f}%"
                 if mom is not None else "")
@@ -99,6 +117,8 @@ def _build_system_prompt(context: dict) -> str:
         anom_lines = "• No unusual transactions detected."
 
     return f"""You are a knowledgeable, empathetic personal finance coach advising {name} in India.
+
+{page_instruction}
 
 THEIR CURRENT FINANCIAL SNAPSHOT:
 • Financial health score: {score_str}
@@ -116,9 +136,10 @@ THEIR CURRENT FINANCIAL SNAPSHOT:
 {anom_lines}
 • Financial goal: {goal}
 • Risk profile: {risk}
+• Portfolio Investments: Total Invested ₹{port_inv:,.2f}, Current Value ₹{port_val:,.2f}, Absolute Return +₹{port_gain:,.2f} ({port_pct}%)
 
 HOW YOU MUST RESPOND:
-1. Be specific — reference their actual numbers (score, amounts, categories).
+1. Be specific — reference their actual numbers (score, amounts, categories, or portfolio statistics).
 2. Structure your answer with short bullet points or numbered steps.
 3. Give 3–5 concrete, actionable recommendations.
 4. Explain the "why" behind each recommendation briefly.

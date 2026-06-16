@@ -25,6 +25,7 @@ def status(current_user):
 def chat(current_user):
     data = request.get_json(silent=True) or {}
     message = data.get('message', '').strip()
+    current_page = data.get('current_page', 'dashboard').strip().lower()
 
     if not message:
         return jsonify({'error': 'message is required'}), 400
@@ -35,6 +36,8 @@ def chat(current_user):
         }), 400
 
     context = build_financial_context(current_user)
+    context['current_page'] = current_page
+    
     result = ask_copilot(message, context)
 
     return jsonify({

@@ -141,3 +141,49 @@ def stock_list():
     except Exception as e:
         logger.error("Stock list fetch failed: %s", e)
         return jsonify({"error": f"Error fetching stock list: {str(e)}"}), 500
+
+
+@recommendations_bp.route("/portfolio/valuation", methods=["GET"])
+@token_required
+def portfolio_valuation(current_user):
+    try:
+        # Calculate total savings expenses from user's history
+        expenses = Expense.query.filter_by(user_id=current_user.id).all()
+        savings_expenses = sum(e.amount for e in expenses if e.category.lower() == 'savings')
+        
+        # Seed investment: based only on savings expenses
+        total_investment = float(savings_expenses)
+        
+        # Determine gain percentage based on risk profile
+        # e.g. High risk = 12%, Medium = 8.4%, Low = 5%
+        risk = (current_user.risk_profile or "medium").lower()
+        if risk == "high":
+            gain_percentage = 12.0
+        elif risk == "low":
+            gain_percentage = 5.0
+        else:
+            gain_percentage = 8.4
+            
+        current_value = total_investment * (1.0 + (gain_percentage / 100.0))
+        absolute_gain = current_value - total_investment
+        
+        # Calculate cash available: income - total spent
+        total_spent = sum(e.amount for e in expenses)
+        income_val = current_user.income or 0.0
+        cash_available = income_val - total_spent
+        
+        # Net worth is Cash Available + Current Value
+        net_worth = cash_available + current_value
+        
+        return jsonify({
+            "total_investment": round(total_investment, 2),
+            "current_value": round(current_value, 2),
+            "absolute_gain": round(absolute_gain, 2),
+            "gain_percentage": round(gain_percentage, 2),
+            "cash_available": round(cash_available, 2),
+            "net_worth": round(net_worth, 2),
+        })
+    except Exception as e:
+        logger.error("Portfolio valuation calculation failed: %s", e)
+        return jsonify({"error": f"Error calculating portfolio valuation: {str(e)}"}), 500
+

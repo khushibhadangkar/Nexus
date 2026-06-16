@@ -1,5 +1,4 @@
-# models.py
-
+import os
 from flask_sqlalchemy import SQLAlchemy
 from datetime import date, datetime
 from sqlalchemy import CheckConstraint
@@ -9,10 +8,15 @@ import re
 
 db = SQLAlchemy()
 
-try:
-    from sqlalchemy.dialects.postgresql import JSONB
-    JSON_TYPE = JSONB
-except ImportError:
+is_sqlite = 'sqlite' in os.environ.get('DATABASE_URL', 'sqlite:///finance.db').lower()
+
+if not is_sqlite:
+    try:
+        from sqlalchemy.dialects.postgresql import JSONB
+        JSON_TYPE = JSONB
+    except ImportError:
+        JSON_TYPE = db.JSON
+else:
     JSON_TYPE = db.JSON
 
 # Users table
