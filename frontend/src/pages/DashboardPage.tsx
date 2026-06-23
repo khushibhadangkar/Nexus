@@ -642,7 +642,7 @@ export const DashboardPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="overview-metrics" style={{ borderBottom: 'none', padding: 0 }}>
+              <div className="overview-metrics" style={{ borderBottom: 'none' }}>
                 <div className="metric-card">
                   <div className="metric-label">
                     <span className="material-icons" style={{ color: 'var(--primary)' }}>account_balance</span>

@@ -1207,34 +1207,33 @@
     gap: var(--space-4);
   }
   .overview-metrics {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--space-3);
-    padding: var(--space-2) 0;
   }
   .metric-card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas: 
-      "label value"
-      "change value";
-    align-items: center;
-    padding: var(--space-4);
-    gap: 4px 12px;
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
   }
   .metric-label {
-    grid-area: label;
-    font-size: 13px;
-    margin: 0;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .metric-value {
-    grid-area: value;
-    font-size: 20px;
-    text-align: right;
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .metric-change {
-    grid-area: change;
-    font-size: 11px;
-    margin: 0;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .market-indices {
     grid-template-columns: 1fr;
